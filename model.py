@@ -64,3 +64,19 @@ def split_gain(GL, HL, GR, HR, lam=0.0, gamma=0.0):
     right_score = structure_score(GR, HR, lam, gamma)
     return parent_score - left_score - right_score
 
+# Step 3 - gradient_histograms
+import numpy as np
+
+
+def gradient_histograms(codes, g, h, n_bins):
+    # TODO: Return float arrays G, H of shape (p, n_bins) with the sums of g and h per feature and bin.
+    n, p = codes.shape
+    shifted = codes + np.arange(p) * n_bins
+    flat = shifted.ravel()
+    weights_g = np.repeat(g, p)
+    weights_h = np.repeat(h, p)
+    G = np.bincount(flat, weights=weights_g, minlength=p * n_bins).reshape(p, n_bins)
+    H = np.bincount(flat, weights=weights_h, minlength=p * n_bins).reshape(p, n_bins)
+
+    return G, H
+

@@ -110,3 +110,26 @@ def best_split(G, H, lam=0.0, gamma=0.0, min_child_weight=1e-3):
     if best_gain <= 1e-12: return None
     return int(j), int(t), float(best_gain)
 
+# Step 5 - tree_predict
+import numpy as np
+
+
+def tree_apply(tree, codes):
+    """Return the leaf id reached by each row of codes."""
+    node = np.zeros(codes.shape[0], dtype=int)
+    
+    while True:
+        rows = np.flatnonzero(tree["feature"][node] >= 0)
+        if len(rows) == 0:
+            return node
+        current = node[rows]
+        features = tree["feature"][current]
+        go_left = codes[rows, features] <= tree["bin"][current]
+        node[rows] = np.where(go_left, tree["left"][current], tree["right"][current])
+
+
+def tree_predict(tree, codes):
+    """Return the value of the leaf reached by each row of codes."""
+    leaves = tree_apply(tree, codes)
+    return tree["value"][leaves]
+

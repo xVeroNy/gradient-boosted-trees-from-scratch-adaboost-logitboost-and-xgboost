@@ -48,17 +48,17 @@ import numpy as np
 
 
 def leaf_weight(G, H, lam=0.0):
-    # TODO: eq 18.54
+    # eq 18.54
     return - G / (H + lam)
 
 
 def structure_score(G, H, lam=0.0, gamma=0.0):
-    # TODO: one leaf's term of eq 18.55
+    # one leaf's term of eq 18.55
     return - 0.5 * G ** 2 / (H + lam) + gamma
 
 
 def split_gain(GL, HL, GR, HR, lam=0.0, gamma=0.0):
-    # TODO: eq 18.56
+    # eq 18.56
     parent_score = structure_score(GL + GR, HL + HR, lam, gamma)
     left_score = structure_score(GL, HL, lam, gamma)
     right_score = structure_score(GR, HR, lam, gamma)

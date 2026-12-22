@@ -69,7 +69,7 @@ import numpy as np
 
 
 def gradient_histograms(codes, g, h, n_bins):
-    # TODO: Return float arrays G, H of shape (p, n_bins) with the sums of g and h per feature and bin.
+    # Return float arrays G, H of shape (p, n_bins) with the sums of g and h per feature and bin.
     n, p = codes.shape
     shifted = codes + np.arange(p) * n_bins
     flat = shifted.ravel()

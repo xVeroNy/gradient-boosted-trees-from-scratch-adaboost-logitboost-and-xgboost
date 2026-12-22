@@ -88,7 +88,10 @@ import numpy as np
 
 
 def best_split(G, H, lam=0.0, gamma=0.0, min_child_weight=1e-3):
-    # Return (feature, t, gain) for the best allowed split, or None.
+    """Return (feature, t, gain) for the best allowed split, or None if there is none.
+
+    Bins 0..t go left. Both children need a total Hessian of at least min_child_weight.
+    """
     if G.shape[1] == 1: return None
     G_cum = np.cumsum(G, axis=1)
     H_cum = np.cumsum(H, axis=1)

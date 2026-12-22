@@ -80,3 +80,27 @@ def gradient_histograms(codes, g, h, n_bins):
 
     return G, H
 
+# Step 4 - best_split
+import numpy as np
+
+
+def best_split(G, H, lam=0.0, gamma=0.0, min_child_weight=1e-3):
+    # TODO: Return (feature, t, gain) for the best allowed split, or None.
+    if G.shape[1] == 1: return None
+    G_cum = np.cumsum(G, axis=1)
+    H_cum = np.cumsum(H, axis=1)
+    GL = G_cum[:, :-1]
+    GR = G_cum[:, -1:] - GL
+    HL = H_cum[:, :-1]
+    HR = H_cum[:, -1:] - HL
+
+    gain = np.full(GL.shape, -np.inf)
+    allowed = (HL >= min_child_weight) & (HR >= min_child_weight)
+    gain[allowed] = split_gain(GL[allowed], HL[allowed], GR[allowed], HR[allowed], lam, gamma)
+    k = np.argmax(gain)
+    j, t = np.unravel_index(k, gain.shape)
+    best_gain = gain[j, t]
+    
+    if best_gain <= 1e-12: return None
+    return int(j), int(t), float(best_gain)
+

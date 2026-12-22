@@ -11,8 +11,8 @@ import numpy as np
 
 
 def fit_bins(X, max_bins=64):
-    # TODO: Return a list with one sorted array of cuts per column (midpoints between
-    #       distinct values, or distinct quantiles when there are more than max_bins values).
+    # Return a list with one sorted array of cuts per column (midpoints between
+    # distinct values, or distinct quantiles when there are more than max_bins values).
     edges = []
     for j in range(X.shape[1]):
         col = X[:, j]
@@ -30,7 +30,7 @@ def fit_bins(X, max_bins=64):
 
 
 def apply_bins(X, edges):
-    # TODO: Return integer codes shaped like X: the number of cuts strictly below each value.
+    # Return integer codes shaped like X: the number of cuts strictly below each value.
     codes = np.empty(X.shape, dtype=int)
     for j, cuts in enumerate(edges):
         col_codes = np.searchsorted(cuts, X[:, j], side="left")
@@ -40,7 +40,7 @@ def apply_bins(X, edges):
 
 
 def n_bins_of(edges):
-    # TODO: Return 1 + the length of the longest cut array.
+    # Return 1 + the length of the longest cut array.
     return 1 + max(len(e) for e in edges)
 
 # Step 2 - split_gain

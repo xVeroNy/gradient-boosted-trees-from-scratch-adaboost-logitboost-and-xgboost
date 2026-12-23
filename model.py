@@ -133,3 +133,68 @@ def tree_predict(tree, codes):
     leaves = tree_apply(tree, codes)
     return tree["value"][leaves]
 
+# Step 6 - grow_tree
+import numpy as np
+
+
+def grow_tree(codes, g, h, n_bins, max_depth=3, lam=0.0, gamma=0.0, min_child_weight=1e-3, max_features=None, rng=None):
+    """Grow a tree greedily from the gradient statistics and return the dict of arrays
+    with keys feature, bin, left, right, value, gain, cover."""
+    
+    tree = {k: [] for k in ("feature", "bin", "left", "right", "value", "gain", "cover")}
+    rows = np.arange(len(g))
+
+    def new_node(rows):
+        G = np.sum(g[rows])
+        H = np.sum(h[rows])
+        value = leaf_weight(G, H, lam)
+        tree["feature"].append(-1)
+        tree["bin"].append(-1)
+        tree["left"].append(-1)
+        tree["right"].append(-1)
+        tree["value"].append(value)
+        tree["gain"].append(0.0)
+        tree["cover"].append(H)
+
+        return len(tree["value"]) - 1
+
+    stack = [(new_node(rows), rows, 0)]
+
+    while stack:
+        node, rows, depth = stack.pop()
+
+        if depth >= max_depth:
+            continue
+        
+        p = codes.shape[1]
+        if max_features is None:
+            cols = np.arange(p)
+        else:
+            cols = rng.choice(p, size=max_features, replace=False)
+
+        G, H = gradient_histograms(codes[np.ix_(rows, cols)], g[rows], h[rows], n_bins)
+
+        split = best_split(G, H, lam, gamma, min_child_weight)
+        if split is None:
+            continue
+        j, t, gain = split
+        f = cols[j]
+
+        mask = codes[rows, f] <= t
+        left_rows = rows[mask]
+        right_rows = rows[~mask]
+
+        left_id = new_node(left_rows)
+        right_id = new_node(right_rows)
+
+        tree["feature"][node] = f
+        tree["bin"][node] = t
+        tree["left"][node] = left_id
+        tree["right"][node] = right_id
+        tree["gain"][node] = gain
+
+        stack.append((left_id, left_rows, depth + 1))
+        stack.append((right_id, right_rows, depth + 1))
+
+    return {k: np.array(v) for k, v in tree.items()}
+

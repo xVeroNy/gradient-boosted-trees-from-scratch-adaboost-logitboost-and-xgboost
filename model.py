@@ -198,3 +198,53 @@ def grow_tree(codes, g, h, n_bins, max_depth=3, lam=0.0, gamma=0.0, min_child_we
 
     return {k: np.array(v) for k, v in tree.items()}
 
+# Step 7 - prune_tree
+import numpy as np
+
+
+def prune_tree(tree, gamma):
+    """Collapse, bottom-up, every internal node whose children are both leaves and whose
+    gain is below gamma. Return a new tree holding only the reachable nodes."""
+    
+    collapsed = set()
+    order = []
+    new_id = {}
+    new_tree = {}
+
+    def ends_as_leaf(i):
+        if tree["feature"][i] < 0:
+            return True
+        
+        left_leaf = ends_as_leaf(tree["left"][i])
+        right_leaf = ends_as_leaf(tree["right"][i])
+
+        if left_leaf and right_leaf and tree["gain"][i] < gamma:
+            collapsed.add(i)
+            return True
+        return False
+
+    def collect(i):
+        order.append(i)
+        if tree["feature"][i] >= 0 and i not in collapsed:
+            collect(tree["left"][i])
+            collect(tree["right"][i])
+
+    ends_as_leaf(0)
+    collect(0)
+    
+    new_id = {old: new for new, old in enumerate(order)}
+    new_tree = {key: values[order] for key, values in tree.items()}
+
+    for new, old in enumerate(order):
+        if old in collapsed:
+            new_tree["feature"][new] = -1
+            new_tree["bin"][new] = -1
+            new_tree["left"][new] = -1
+            new_tree["right"][new] = -1
+            new_tree["gain"][new] = 0
+        elif tree["feature"][old] >= 0:
+            new_tree["left"][new] = new_id[tree["left"][old]]
+            new_tree["right"][new] = new_id[tree["right"][old]]
+
+    return new_tree
+

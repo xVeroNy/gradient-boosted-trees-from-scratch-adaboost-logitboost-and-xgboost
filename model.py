@@ -248,3 +248,26 @@ def prune_tree(tree, gamma):
 
     return new_tree
 
+# Step 8 - additive_predict
+import numpy as np
+
+
+def additive_predict(model, X, n_trees=None):
+    """Return f0 + the sum of scale[m] * F_m(X) over the first n_trees trees."""
+    codes = apply_bins(X, model["edges"])
+    pred = np.full(X.shape[0], float(model["f0"]))
+
+    for tree, scale in zip(model["trees"][:n_trees], model["scale"][:n_trees]):
+        pred += scale * tree_predict(tree, codes)
+    return pred 
+
+
+def staged_predict(model, X):
+    """Return an (M + 1, n) array whose row m is the prediction after m trees."""
+    codes = apply_bins(X, model["edges"])
+    stages = np.full((len(model["trees"]) + 1, X.shape[0]), float(model["f0"]))
+
+    for m, (tree, scale) in enumerate(zip(model["trees"], model["scale"]), start=1):
+        stages[m] = scale * tree_predict(tree, codes) + stages[m-1]
+    return stages
+
